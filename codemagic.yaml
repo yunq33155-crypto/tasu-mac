@@ -1,27 +1,6 @@
 workflows:
-  songhuo-ipa:
-    name: SongHuoGlass IPA
-    instance_type: mac_mini_m2
-    max_build_duration: 20
-    environment:
-      xcode: latest
-    scripts:
-      - name: Build unsigned IPA
-        script: |
-          set -e
-          sw_vers; xcodebuild -version
-          unzip -o SongHuoGlass-doubao-icon.zip
-          xcodebuild -project SongHuoGlass/SongHuoGlass.xcodeproj -target SongHuoGlass -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT=$PWD/build build
-          APP=$(find build -name "SongHuoGlass.app" | head -1)
-          echo "APP=$APP"; ls "$APP"
-          mkdir -p Payload && cp -R "$APP" Payload/
-          zip -qry SongHuoGlass.ipa Payload
-          ls -lh SongHuoGlass.ipa
-          echo SONGHUO_IPA_OK
-    artifacts:
-      - SongHuoGlass.ipa
-  songhuo-sim:
-    name: SongHuoGlass Sim
+  cardmorph-sim:
+    name: CardMorphDemo Sim
     instance_type: mac_mini_m2
     max_build_duration: 20
     environment:
@@ -31,13 +10,33 @@ workflows:
         script: |
           set -e
           sw_vers; xcodebuild -version
-          unzip -o SongHuoGlass-doubao-icon.zip
-          xcodebuild -project SongHuoGlass/SongHuoGlass.xcodeproj -target SongHuoGlass -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build build
-          APP=$(find build -name "SongHuoGlass.app" | head -1)
+          unzip -o CardMorphDemo.zip
+          xcodebuild -project CardMorphDemo/CardMorphDemo.xcodeproj -target CardMorphDemo -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT=$PWD/build build
+          APP=$(find build -name "CardMorphDemo.app" | head -1)
           echo "APP=$APP"; ls "$APP"
-          APPDIR=$(dirname "$APP")
-          (cd "$APPDIR" && zip -qry "$OLDPWD/SongHuoGlass-sim.zip" SongHuoGlass.app)
-          ls -lh SongHuoGlass-sim.zip
-          echo SONGHUO_SIM_OK
+          zip -qry CardMorphDemo-sim.zip "$APP"
+          ls -lh CardMorphDemo-sim.zip
+          echo CARDMORPH_SIM_OK
     artifacts:
-      - SongHuoGlass-sim.zip
+      - CardMorphDemo-sim.zip
+  cardmorph-ipa:
+    name: CardMorphDemo IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned IPA
+        script: |
+          set -e
+          sw_vers; xcodebuild -version
+          unzip -o CardMorphDemo.zip
+          xcodebuild -project CardMorphDemo/CardMorphDemo.xcodeproj -target CardMorphDemo -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT=$PWD/build build
+          APP=$(find build -name "CardMorphDemo.app" | head -1)
+          echo "APP=$APP"; ls "$APP"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry CardMorphDemo.ipa Payload
+          ls -lh CardMorphDemo.ipa
+          echo CARDMORPH_IPA_OK
+    artifacts:
+      - CardMorphDemo.ipa
