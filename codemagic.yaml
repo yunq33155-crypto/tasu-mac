@@ -32,10 +32,11 @@ workflows:
           set -e
           sw_vers; xcodebuild -version
           unzip -o SongHuoGlass-doubao-icon.zip
-          xcodebuild -project SongHuoGlass/SongHuoGlass.xcodeproj -target SongHuoGlass -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          APP=build/Build/Products/Debug-iphonesimulator/SongHuoGlass.app
-          ls "$APP"
-          cd build/Build/Products/Debug-iphonesimulator && zip -qry "$OLDPWD/SongHuoGlass-sim.zip" SongHuoGlass.app && cd "$OLDPWD"
+          xcodebuild -project SongHuoGlass/SongHuoGlass.xcodeproj -target SongHuoGlass -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build build
+          APP=$(find build -name "SongHuoGlass.app" | head -1)
+          echo "APP=$APP"; ls "$APP"
+          APPDIR=$(dirname "$APP")
+          (cd "$APPDIR" && zip -qry "$OLDPWD/SongHuoGlass-sim.zip" SongHuoGlass.app)
           ls -lh SongHuoGlass-sim.zip
           echo SONGHUO_SIM_OK
     artifacts:
