@@ -1,13 +1,22 @@
 workflows:
-  mac-verify:
-    name: Mac verification
+  songhuo-ipa:
+    name: SongHuoGlass IPA
     instance_type: mac_mini_m2
-    max_build_duration: 10
+    max_build_duration: 20
     environment:
       xcode: latest
     scripts:
-      - name: Verify Mac and Xcode
+      - name: Build unsigned IPA
         script: |
-          sw_vers
-          uname -m
-          xcodebuild -version
+          set -e
+          sw_vers; xcodebuild -version
+          unzip -o SongHuoGlass-doubao-icon.zip
+          xcodebuild -project SongHuoGlass/SongHuoGlass.xcodeproj -target SongHuoGlass -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT=$PWD/build build
+          APP=$(find build -name "SongHuoGlass.app" | head -1)
+          echo "APP=$APP"; ls "$APP"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry SongHuoGlass.ipa Payload
+          ls -lh SongHuoGlass.ipa
+          echo SONGHUO_IPA_OK
+    artifacts:
+      - SongHuoGlass.ipa
