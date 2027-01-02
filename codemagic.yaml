@@ -20,3 +20,23 @@ workflows:
           echo SONGHUO_IPA_OK
     artifacts:
       - SongHuoGlass.ipa
+  songhuo-sim:
+    name: SongHuoGlass Sim
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build simulator app
+        script: |
+          set -e
+          sw_vers; xcodebuild -version
+          unzip -o SongHuoGlass-doubao-icon.zip
+          xcodebuild -project SongHuoGlass/SongHuoGlass.xcodeproj -target SongHuoGlass -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          APP=build/Build/Products/Debug-iphonesimulator/SongHuoGlass.app
+          ls "$APP"
+          cd build/Build/Products/Debug-iphonesimulator && zip -qry "$OLDPWD/SongHuoGlass-sim.zip" SongHuoGlass.app && cd "$OLDPWD"
+          ls -lh SongHuoGlass-sim.zip
+          echo SONGHUO_SIM_OK
+    artifacts:
+      - SongHuoGlass-sim.zip
