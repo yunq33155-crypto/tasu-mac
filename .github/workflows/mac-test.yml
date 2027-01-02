@@ -18,16 +18,3 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           swift --version
           echo "MAC_XCODE_OK intel"
-  arm:
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verify Mac and Xcode
-        run: |
-          sw_vers
-          uname -a
-          xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version
-          swift --version
-          echo "MAC_XCODE_OK arm"
